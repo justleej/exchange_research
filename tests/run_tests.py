@@ -241,6 +241,25 @@ def test_regime_labels_are_causal():
         assert (a.fillna("-") == b.fillna("-")).all(), f"{f.__name__} 라벨이 미래 값에 의존한다"
 
 
+def test_har_extra_is_causal():
+    """추가 변수를 넣은 HAR sigma도 원점 이후 값(수익률, 추가 변수)을 바꿔도 이전 원점 값이 같다."""
+    import walkforward_daily as w
+
+    rng = np.random.default_rng(8)
+    idx = pd.date_range("2010-01-01", periods=900, freq="B")
+    d = pd.DataFrame({"r1": rng.normal(0, 0.005, 900)}, index=idx)
+    x = pd.DataFrame({"x_m": rng.normal(0, 0.01, 900)}, index=idx)
+    origins = idx[300:880]
+    a = w.har_sigma(d, origins, extra=x)
+    d2, x2 = d.copy(), x.copy()
+    d2.iloc[700:, 0] *= 4
+    x2.iloc[700:, 0] += 1
+    b = w.har_sigma(d2, origins, extra=x2)
+    keep = origins < idx[700 - w.H]
+    assert np.allclose(a[keep].fillna(-1), b[keep].fillna(-1)), "HAR+추가 변수가 미래 값에 의존한다"
+    assert np.allclose(w.har_sigma(d, origins).fillna(-1), w.har_sigma(d, origins, extra=None).fillna(-1))
+
+
 def main():
     slow ="--slow" in sys.argv  # 오래 걸리는 점검은 --slow일 때만
     tests = [(k, v) for k, v in globals().items() if callable(v) and (k.startswith("test_") or (slow and k.startswith("slow_")))]

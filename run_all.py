@@ -33,7 +33,8 @@ FULL = [("검정력과 외부 기준 레짐", ["run_power_and_event_regimes.py"]
         ("표본 밖 Hybrid 예측(약 20분)", ["run_hybrid_oos.py"], ROOT / "analysis"),
         ("헤지 시뮬레이션", ["run_hedge_simulation.py"], ROOT / "analysis"),
         ("방향 신호 점검(체결 지연, 새 표본)", ["run_direction_signal_checks.py"], ROOT / "analysis"),
-        ("레짐 정의 점검", ["run_regime_definition.py"], ROOT / "analysis")]
+        ("레짐 정의 점검", ["run_regime_definition.py"], ROOT / "analysis"),
+        ("MMF 변동성과 투자자 유형", ["run_volatility_investor.py"], ROOT / "analysis")]
 
 
 def main():

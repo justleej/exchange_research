@@ -127,11 +127,14 @@ def interval_score(y, hw, lev):
     return 2 * hw + (2 / alpha) * miss
 
 
-def har_sigma(d, index):
+def har_sigma(d, index, extra=None):
     """HAR형 변동성: 다음 5일 평균 제곱수익률을 [오늘, 5일, 22일 평균 제곱수익률]에 선형 회귀(확장 창, 21일마다 재추정).
-    학습에는 목표가 원점까지 실현된 관측만 쓴다. 5일 수익률의 규모 sigma = sqrt(5 * 예측 일별 분산)."""
+    학습에는 목표가 원점까지 실현된 관측만 쓴다. 5일 수익률의 규모 sigma = sqrt(5 * 예측 일별 분산).
+    extra: 원점에서 아는 추가 설명변수(DataFrame, d와 같은 인덱스). 없으면 기존 HAR과 같다."""
     r2 = d.r1 ** 2
     X = pd.DataFrame({"a": r2, "b": r2.rolling(5).mean(), "c": r2.rolling(22).mean()})
+    if extra is not None:
+        X = X.join(extra)
     target = r2[::-1].rolling(H).mean()[::-1].shift(-1)  # t+1 ~ t+5 평균 제곱수익률
     pos = {dt: i for i, dt in enumerate(d.index)}
     Xv, yv = X.to_numpy(), target.to_numpy()
