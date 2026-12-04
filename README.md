@@ -20,6 +20,8 @@
 
 재현: `python run_all.py` (1~2분), 전체는 `python run_all.py --full`. 자료 출처와 가정은 [데이터 명세서](docs/DATA.md), 정정의 전 과정은 `analysis/limitations_check.md`, 추가 검증은 [분석 계획](docs/analysis_plan_extra.md)에 있다.
 
+**월간 환율 위험 브리프**: 다음 1개월 범위를 매달 미리 공개하고 실제 환율로 채점한다([최신 호](reports/monthly_brief/), `python analysis/monthly_brief.py`). 주요 판단의 흐름은 [의사결정 기록](docs/decision_log.md)에 있다.
+
 ---
 
 > **정정 안내 (후속 점검 반영)**: 이 문서의 초기 결과는 이상구간 정의가 의도와 반대 방향이었던 상태에서 나왔다. 정의를 바로잡아 다시 검정하자 M2→환율 Granger 선행성은 어떤 정의에서도 유의하지 않았고, SHAP 기여도는 모형에 따라 순위가 달라졌다. 임계점 회귀도 재실행에서 재현되지 않았다. MMF LSTM도 재실행에서 개선폭이 재현되지 않았고 정의별로 일관되지 않았다. 수시입출식 LSTM, Hybrid, 환율 영향 확장도 이후 모두 재검증했고 결론은 같았다(해당 절 참고). 아래 결과표는 이 점을 반영해 표시했다. 자세한 내용은 `analysis/limitations_check.md`에 있다.

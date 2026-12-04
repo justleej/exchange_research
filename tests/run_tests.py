@@ -96,6 +96,37 @@ def test_conformal_coverage_on_synthetic_iid():
         assert abs(cov - lev) < 0.03, f"conformal 커버리지 {cov:.3f} (목표 {lev})"
 
 
+def test_monthly_brief_interval_is_causal():
+    """21거래일 범위: 원점 t 이후의 y를 바꿔도 t의 반폭은 같아야 한다(h를 바꿔도 보정은 실현된 점수만)."""
+    import monthly_brief as mb
+    rng = np.random.default_rng(3)
+    idx = pd.date_range("2010-01-01", periods=1500, freq="B")
+    fx = pd.Series(1100 * np.exp(np.cumsum(rng.normal(0, 0.006, len(idx)))), index=idx)
+    d0 = mb.daily_frame(fx)
+    cut = d0.index[1200]
+    fx1 = fx.copy()
+    fx1[fx1.index > cut] *= 1.2
+    a, b = mb.ranges(d0), mb.ranges(mb.daily_frame(fx1))
+    i = d0.index[d0.index <= cut - pd.Timedelta(days=40)]  # 실현값(t+21)이 cut 이전인 원점까지
+    for col in ("confr_hw_80", "confr_hw_95"):
+        assert np.allclose(a.loc[i, col].fillna(-1), b.loc[i, col].fillna(-1)), f"{col}이 미래 자료에 의존한다"
+
+
+def test_monthly_brief_ledger_scoring():
+    """채점은 21거래일 뒤 값만 채우고 발행한 범위는 바꾸지 않는다. 아직 실현되지 않은 호는 비워 둔다."""
+    import monthly_brief as mb
+    idx = pd.date_range("2026-01-01", periods=40, freq="B")
+    d = pd.DataFrame({"fx": np.arange(40, dtype=float) + 1300}, index=idx)
+    led = pd.DataFrame([dict(asof=idx[0].date().isoformat(), lo80=1310.0, hi80=1330.0, lo95=1300.0, hi95=1340.0),
+                        dict(asof=idx[30].date().isoformat(), lo80=0.0, hi80=1.0, lo95=0.0, hi95=1.0)])
+    led[["realized_date", "realized", "in80", "in95"]] = [None, np.nan, None, None]
+    led = led.astype({"realized": float, "in80": object, "in95": object})
+    out = mb.score_ledger(led.copy(), d)
+    assert out.loc[0, "realized"] == 1321.0 and out.loc[0, "in80"] and out.loc[0, "in95"]
+    assert np.isnan(out.loc[1, "realized"]), "아직 21거래일이 지나지 않은 호를 채점했다"
+    assert (out[["lo80", "hi80", "lo95", "hi95"]] == led[["lo80", "hi80", "lo95", "hi95"]]).all().all()
+
+
 def test_interval_score_formula():
     assert np.isclose(w.interval_score(np.array([0.0]), np.array([0.01]), 0.8), 0.02)
     assert np.isclose(w.interval_score(np.array([0.03]), np.array([0.01]), 0.8), 0.02 + (2 / 0.2) * 0.02)

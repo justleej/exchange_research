@@ -85,15 +85,15 @@ def ewma_sigma(r1, lam=LAMBDA):
     return pd.Series(np.sqrt(s2), index=r1.index)
 
 
-def intervals(d, fc, reg=None, sigma=None, lam=LAMBDA, cal_window=CAL_WINDOW):
+def intervals(d, fc, reg=None, sigma=None, lam=LAMBDA, cal_window=CAL_WINDOW, h=H):
     """RW 중심 구간: 상수 변동성, EWMA 정규, EWMA conformal(conf), 변동성 구간별 conformal(confr, reg를 주면).
-    원점 t의 보정에는 s + H <= t 인 s의 점수만 쓴다. confr은 같은 변동성 구간(안정/고변동)의 과거 점수만 쓴다."""
-    sig = (sigma if sigma is not None else ewma_sigma(d.r1, lam).reindex(fc.index) * np.sqrt(H))
+    h는 지평(기본 5거래일). 원점 t의 보정에는 s + h <= t 인 s의 점수만 쓴다. confr은 같은 변동성 구간(안정/고변동)의 과거 점수만 쓴다."""
+    sig = (sigma if sigma is not None else ewma_sigma(d.r1, lam).reindex(fc.index) * np.sqrt(h))
     idx = fc.index
     y = fc.y.to_numpy()
     score = np.abs(y) / sig.to_numpy()
     out = pd.DataFrame({"y": fc.y, "sigma": sig})
-    const_sd = pd.Series(y).expanding(min_periods=100).std().shift(H).to_numpy()  # 실현된 y만
+    const_sd = pd.Series(y).expanding(min_periods=100).std().shift(h).to_numpy()  # 실현된 y만
     for lev in LEVELS:
         z = stats.norm.ppf(0.5 + lev / 2)
         out[f"const_hw_{int(lev * 100)}"] = z * const_sd
@@ -102,15 +102,15 @@ def intervals(d, fc, reg=None, sigma=None, lam=LAMBDA, cal_window=CAL_WINDOW):
         hwr = np.full(len(idx), np.nan)
         labels = reg.reindex(idx).to_numpy() if reg is not None else None
         for i in range(len(idx)):
-            past = score[max(0, i - H + 1 - cal_window): max(i - H + 1, 0)]
+            past = score[max(0, i - h + 1 - cal_window): max(i - h + 1, 0)]
             if len(past) < 100:
                 continue
             k = int(np.ceil((len(past) + 1) * lev))
             q = np.sort(past)[min(k, len(past)) - 1]
             hw[i] = q * sig.iloc[i]
             if labels is not None:
-                lo = max(0, i - H + 1 - cal_window)
-                same = past[labels[lo: max(i - H + 1, 0)] == labels[i]]
+                lo = max(0, i - h + 1 - cal_window)
+                same = past[labels[lo: max(i - h + 1, 0)] == labels[i]]
                 if len(same) >= 100:
                     kr = int(np.ceil((len(same) + 1) * lev))
                     hwr[i] = np.sort(same)[min(kr, len(same)) - 1] * sig.iloc[i]
