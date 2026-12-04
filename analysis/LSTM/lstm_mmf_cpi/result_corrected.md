@@ -1,5 +1,7 @@
 # LSTM CPI Integration Analysis Results (Corrected)
 
+> 미국 CPI를 추가한 뒤 오차가 줄었는지 고정 설정에서 다시 봤다. 이 비교에서 CPI 추가 모델은 금리차 기준 모델보다 오차가 컸다. 이 결과로 당시 환율 상승의 원인까지 구분하기는 어렵다.
+
 ## Analysis Objective
 Test whether incorporating CPI components (via top-5 SHAP-selected features) improves FX prediction accuracy when combined with Spread + MMF model. This addresses the hypothesis that CPI interaction effects may explain the KRW/USD anomalous spike (2024-11 ~ 2026-03).
 
@@ -77,34 +79,15 @@ Despite selecting top-5 SHAP-important CPI features:
 ## Model Performance Summary
 
 ```
-Full Period:      Model A > Model C > Model B  (28.93 > 44.02 > 50.34)
-Anomaly Period:   Model A ≈ Model B > Model C  (19.18 ≈ 19.59 > 23.01)
+Full Period:      Model A < Model C < Model B  (28.93 < 44.02 < 50.34)
+Anomaly Period:   Model A ≈ Model B < Model C  (19.18 ≈ 19.59 < 23.01)
 ```
 
-## Implications for Anomaly Hypothesis
+## 결과를 어떻게 읽었나
 
-### What Does NOT Explain the 2024-11~2026-03 Spike
+이 설정에서는 미국 CPI 세부 항목을 추가해도 5거래일 환율 예측 오차가 줄지 않았다. 전체 기간에선 금리차 모델의 RMSE가 28.93이었고, CPI를 추가한 모델은 44.02였다. 이상구간에서도 각각 19.18과 23.01이었다. 월별 CPI가 5거래일 예측에 정보를 주는지는 빈도와 공표 시차까지 함께 봐야 한다.
 
-✗ **Interest rate spread**: Model A captures it, but RMSE of 19 (1.3% error) means huge unpredicted variance  
-✗ **Liquidity (MMF) flows**: Adding MMF doesn't improve predictions  
-✗ **US inflation (CPI) components**: Lagged CPI features don't help  
-
-### What MIGHT Explain It
-
-The anomaly must be driven by factors NOT in our dataset:
-1. **Forward-looking expectations** (not lagged realizations)
-2. **Geopolitical/policy shocks** (not modeled)
-3. **Non-linear regime changes** (requires different architecture)
-4. **Correlation breakdowns** between traditionally related variables
-
-## Conclusion
-
-**CPI integration does NOT improve FX prediction.** The 2024-11~2026-03 USD/KRW spike cannot be explained by:
-- Historical interest rate spreads (Model A)
-- Past liquidity flows (Model B)  
-- Lagged inflation expectations (Model C)
-
-This strongly suggests the anomaly is driven by **structural breaks or forward-looking expectations shifts** rather than realizations of past economic variables.
+기대 변화나 정책 충격은 다른 자료로 확인해 볼 질문으로 남는다. 이 모델 비교에서는 당시 환율이 왜 올랐는지까지 판단할 수 없다.
 
 ## Output Files
 - `daily_dataset_cpi_integrated.csv`: Merged daily data (2532 rows, 9 columns)

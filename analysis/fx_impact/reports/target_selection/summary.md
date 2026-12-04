@@ -1,5 +1,7 @@
 # Target Selection Summary
 
+> 환율이 움직인 뒤 몇 달 간격으로 국내 지표가 함께 움직였는지 보고, 다음 단계에서 살펴볼 후보를 골랐다. 이상구간에 자료가 적은 지표는 점수와 함께 표본 수도 봐야 한다.
+
 ## Method
 
 - Target candidates are source level columns from `data/integrated_macro_targets.csv`; derived `_MoM`, `_YoY`, and `_lag` columns are excluded from the target universe.

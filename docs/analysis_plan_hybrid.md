@@ -1,5 +1,7 @@
 # Hybrid(ARIMA + LSTM) walk-forward 검증 계획 (결과를 보기 전에 작성)
 
+> ARIMA가 놓친 오차를 LSTM이 줄일 수 있는지, 거기에 MMF를 더하면 한 번 더 좋아지는지 같은 날짜들로 비교한다.
+
 원 캡스톤의 Hybrid 모델(ARIMA가 수익률의 선형 부분을 잡고 LSTM이 잔차를 보정)을, 같은 walk-forward 표본에서
 무변화 기준선(RW)과 ARIMA 단독, 그리고 유동성(MMF) 추가 여부와 비교한다. 이전 Hybrid 검증은 단일 분할(2023-02-09)과 축소판이었다.
 
