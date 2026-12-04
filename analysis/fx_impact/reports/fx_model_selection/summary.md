@@ -1,5 +1,7 @@
 # FX Model Selection
 
+> 파급효과 실험에 넣을 환율 예측 경로를 고른 기록이다. 여기서 고른 경로는 환율 입력 오차가 이후 결과에 얼마나 전달되는지 확인하는 데 썼다.
+
 ## Compared Inputs
 
 - Existing `hybrid_mmf` and `hybrid_m2` result JSON files are compared for full-period and anomaly-block RMSE/MAE.

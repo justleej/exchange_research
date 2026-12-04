@@ -1,5 +1,7 @@
 # Roadmap to Predict Variables Impacted by USD/KRW Exchange Rate
 
+> 환율 움직임이 어떤 국내 지표로 이어지는지 살펴보기 위해 초기에 적은 계획이다. 실제 분석에서는 서로 떨어진 달을 이어 붙일 때 시차가 어긋나는 문제를 발견해, 사건이 일어난 달을 기준으로 다시 계산했다. [실행 결과](fx_impact/result.md)
+
 This roadmap outlines the steps needed to build a predictive model for variables influenced by movements in the USD/KRW exchange rate, based on our current analytical goals.
 
 ## Step 1: Identify Target Variables (Y)

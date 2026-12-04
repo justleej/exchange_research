@@ -1,26 +1,27 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
-`data/` stores raw and processed macro/FX datasets plus ingestion and cleaning scripts in `data/process_scripts/`. `analysis/` contains the research code by stage: baseline and anomaly detection, SHAP and M2 component analysis, LSTM/Hybrid forecasting, and `fx_impact/` for downstream macro-impact modeling. `reports/` holds Markdown and Typst deliverables, presentation outlines, and exported PDFs. Root files such as `README.md` and `requirements.txt` describe the main workflow and Python dependencies.
+## 저장소에서 자료 찾기
 
-## Build, Test, and Development Commands
-Create an environment and install dependencies:
+`data/`에는 거시·환율 원본과 가공 자료를, `data/process_scripts/`에는 수집·정제 코드를 둔다. `analysis/`에는 장기 관계, 이상구간, SHAP, M2 구성, LSTM·Hybrid, 환율 파급효과(`fx_impact/`) 분석이 있다. `reports/`에는 보고서와 발표 자료를 두고, 재현 흐름과 패키지는 각각 `README.md`와 `requirements.txt`에서 확인한다.
+
+## 실행 방법
+가상환경을 만들고 의존성을 설치한다.
 ```bash
 pip install -r requirements.txt
 ```
-Run the main preprocessing pipeline from the repo root:
+저장소 루트에서 데이터를 전처리한다.
 ```bash
 python data/process_scripts/process_all_indicators.py
 python data/process_scripts/rebuild_daily_pipeline.py
 ```
-Run representative analysis stages:
+필요한 분석을 실행한다.
 ```bash
 python analysis/baseline/analyze_factors.py
 python analysis/anomaly/detect_anomaly_period.py
 python analysis/LSTM/lstm_m2_demand_deposit/train_eval_extended.py
 python analysis/fx_impact/predict_varx.py
 ```
-Rebuild a report PDF when editing Typst sources:
+Typst 원고를 수정했으면 PDF도 다시 만든다.
 ```bash
 typst compile reports/report_mid.typ
 ```
