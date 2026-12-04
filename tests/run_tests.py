@@ -125,6 +125,11 @@ def test_monthly_brief_ledger_scoring():
     assert out.loc[0, "realized"] == 1321.0 and out.loc[0, "in80"] and out.loc[0, "in95"]
     assert np.isnan(out.loc[1, "realized"]), "아직 21거래일이 지나지 않은 호를 채점했다"
     assert (out[["lo80", "hi80", "lo95", "hi95"]] == led[["lo80", "hi80", "lo95", "hi95"]]).all().all()
+    # 기준일: 달 중간에 실행하면 직전 달의 마지막 거래일, 지정하면 그날 이전 마지막 거래일
+    days = pd.bdate_range("2026-11-02", "2026-12-04")
+    assert mb.month_end_asof(days) == pd.Timestamp("2026-11-30")
+    assert mb.month_end_asof(days, "2026-11-29") == pd.Timestamp("2026-11-27")
+    assert mb.month_end_asof(pd.bdate_range("2026-11-02", "2026-11-30")) == pd.Timestamp("2026-11-30")
 
 
 def test_interval_score_formula():
