@@ -132,6 +132,24 @@ def test_monthly_brief_ledger_scoring():
     assert mb.month_end_asof(pd.bdate_range("2026-11-02", "2026-11-30")) == pd.Timestamp("2026-11-30")
 
 
+def test_annual_plan_range_is_causal():
+    """연간 계획 범위: 계획 시점 이후 환율을 바꿔도 그해 범위는 같아야 하고, 창 평균은 직접 계산과 같아야 한다."""
+    import annual_plan_range as ap
+    rng = np.random.default_rng(5)
+    idx = pd.bdate_range("1995-01-02", "2012-12-31")
+    fx = pd.Series(1000 * np.exp(np.cumsum(rng.normal(0, 0.006, len(idx)))), index=idx)
+    t = fx.loc[:"2010-11-30"].index[-1]
+    fx1 = fx.copy()
+    fx1[fx1.index > t] *= 1.3
+    a, b = ap.plan(fx, ap.window_targets(fx), 2011), ap.plan(fx1, ap.window_targets(fx1), 2011)
+    assert a == b, "계획 시점 이후 자료가 범위에 섞였다"
+    tg = ap.window_targets(fx)
+    o = tg.index[100]
+    win = fx[(fx.index >= o + ap.W0) & (fx.index < o + ap.W1)]
+    assert np.isclose(tg.loc[o, "y"], np.log(win.mean() / fx.loc[o])), "창 평균 계산이 다르다"
+    assert tg.end.max() <= fx.index[-1], "창이 끝나지 않은 원점이 들어갔다"
+
+
 def test_interval_score_formula():
     assert np.isclose(w.interval_score(np.array([0.0]), np.array([0.01]), 0.8), 0.02)
     assert np.isclose(w.interval_score(np.array([0.03]), np.array([0.01]), 0.8), 0.02 + (2 / 0.2) * 0.02)
