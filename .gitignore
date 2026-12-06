@@ -7,3 +7,7 @@ graphify-out/
 # 포털에서 내려받은 원본 엑셀(재현은 CSV로 한다)
 data/m2/KOR/**/*_20*.xls
 analysis/results_walkforward/_*
+
+# OpenDART 응답 캐시와 원문 (용량 큼, 다시 받을 수 있음)
+data/dart/cache/
+data/dart/raw/
