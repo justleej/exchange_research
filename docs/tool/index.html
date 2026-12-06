@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>환율 계획 도구</title>
+<meta name="description" content="달러 금액을 넣으면 2027년 계획 환율의 기준·보수·위기 범위와 사업계획서용 문단이 나옵니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{--ink:#1A1F24;--sub:#4A5560;--line:#DCDDD8;--soft:#ECECE8;--bg:#F6F6F3;--blue:#1F5FAE;--b80:#6E9BD1;--b95:#CFDDEE;--warn:#C2571A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans KR',system-ui,sans-serif;line-height:1.5}
+a{color:var(--blue)}a:hover{color:#16457F}
+input,select,button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:40px 24px 56px;display:flex;flex-direction:column;gap:24px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px}
+.eyebrow{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--sub)}
+h1{margin:0;font-size:30px;line-height:1.3}
+h2{margin:0;font-size:18px}
+.muted{color:var(--sub);font-size:13px;margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px}
+.main{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+form{flex:1 1 300px;max-width:380px;display:flex;flex-direction:column;gap:20px}
+.results{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+fieldset{border:0;margin:0;padding:0}
+legend,label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;padding:0}
+.field input,.field select{width:100%;min-height:44px;padding:0 12px;border:1px solid #B9BBB4;border-radius:8px;font-size:16px;background:#fff}
+.field small{display:block;margin-top:6px;font-size:12px;color:var(--sub)}
+.toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toggle button{min-height:44px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#fff;border:1px solid #B9BBB4}
+.toggle button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.table-scroll{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:500px}
+thead th{text-align:right;color:var(--sub);font-size:13px;font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+thead th:first-child{text-align:left;padding-left:0}
+tbody th,tbody td{padding:14px 8px;border-bottom:1px solid var(--soft);text-align:right;font-variant-numeric:tabular-nums}
+tbody th{text-align:left;font-weight:600;padding-left:0}
+tbody td:last-child{font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+.note{display:block;font-size:12px;font-weight:400;color:var(--sub);margin-left:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.big{margin:4px 0;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict{margin:4px 0;font-size:22px;font-weight:700;line-height:1.35}
+.bar{position:relative;height:64px;margin-top:14px}
+.bar div,.bar span{position:absolute}
+.r95,.r80{top:18px;height:24px;border-radius:4px}
+.r95{background:var(--b95)}.r80{background:var(--b80)}
+.tick{width:3px;margin-left:-1px}
+.base{top:10px;height:40px;background:var(--ink)}
+.plan{top:6px;height:48px;background:var(--warn)}
+.bar span{top:48px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:12px;color:var(--sub)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.memo-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.memo{margin:0;font-size:16px;line-height:1.8;background:var(--bg);border-radius:8px;padding:18px 20px}
+.years{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;padding:0;margin:16px 0 0;list-style:none}
+.years li{min-height:44px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums;background:#E3EBF5}
+.years li.miss{background:var(--warn);color:#fff}
+.years b{font-weight:600}
+footer p{margin:0 0 6px;font-size:12px;color:var(--sub);line-height:1.6}
+@media (max-width:600px){.wrap{padding:28px 16px 40px}h1{font-size:24px}form{max-width:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">환율 계획 도구</p>
+      <h1>달러 금액을 넣으면 계획 환율의 범위가 나옵니다</h1>
+    </div>
+    <p class="muted" id="asof"></p>
+  </header>
+
+  <div class="main">
+    <form class="card" id="form" novalidate>
+      <fieldset>
+        <legend>달러를</legend>
+        <div class="toggle">
+          <button type="button" data-side="recv" aria-pressed="true">받는다 (수출)</button>
+          <button type="button" data-side="pay" aria-pressed="false">낸다 (수입)</button>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="amount">금액 (백만 달러)</label>
+        <input id="amount" type="number" inputmode="decimal" min="0" step="1" value="100">
+        <small>100 = 1억 달러</small>
+      </div>
+      <div class="field">
+        <label for="period">기간</label>
+        <select id="period">
+          <option value="year">2027년 한 해 (연평균 환율)</option>
+          <option value="month">약 한 달 뒤 (12월 29일 무렵)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="plan">우리 회사 계획 환율 (선택)</label>
+        <input id="plan" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 1300">
+        <small>비워 두면 기준 환율로 봅니다</small>
+      </div>
+      <div class="field">
+        <label for="company">회사 이름 (문단에 들어감)</label>
+        <input id="company" type="text" value="우리 회사" autocomplete="organization">
+      </div>
+    </form>
+
+    <section class="results" aria-live="polite">
+      <div class="card">
+        <h2 id="headline"></h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">구분</th><th scope="col">환율</th><th scope="col">원화 환산액</th><th scope="col">기준 대비</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <p class="muted"><b>예산 여유분</b> (보수 환율로 잡을 때)</p>
+          <p class="big" id="buffer"></p>
+          <p class="muted">기준 환율과 보수 환율의 차이 × 금액</p>
+        </div>
+        <div class="card">
+          <p class="muted"><b>우리 계획 환율의 위치</b></p>
+          <p class="verdict" id="verdict"></p>
+          <p class="muted" id="verdictDetail"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="muted"><b>범위 한눈에 보기</b></p>
+        <div class="bar" role="img" id="bar">
+          <div class="r95" id="r95"></div><div class="r80" id="r80"></div>
+          <div class="tick base" id="tBase"></div><div class="tick plan" id="tPlan"></div>
+          <span id="lo95"></span><span id="hi95"></span>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--b80)"></i>80% 범위</span>
+          <span><i style="background:var(--b95)"></i>95% 범위</span>
+          <span><i style="background:var(--ink);width:3px"></i>기준 환율</span>
+          <span><i style="background:var(--warn);width:3px"></i>우리 계획 환율</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="memo-head">
+      <h2>계획서용 문단</h2>
+      <button type="button" class="btn" id="copy">문단 복사</button>
+    </div>
+    <p class="memo" id="memo"></p>
+  </section>
+
+  <section class="card">
+    <h2>연간 범위는 과거에 얼마나 맞았나</h2>
+    <p class="muted" style="margin-top:6px" id="trackText"></p>
+    <ul class="years" id="years"></ul>
+    <p class="muted" style="margin-top:14px;font-size:12px" id="missText"></p>
+  </section>
+
+  <footer>
+    <p>범위는 과거 환율 변동의 크기로만 만들었고 방향은 예측하지 않습니다. 보수 환율은 80% 범위의 불리한 쪽 경계라서, 과거 기준 10번 중 9번은 결과가 이보다 나았습니다. 투자나 헤지 권유가 아닙니다.</p>
+    <p>자료: 한국은행 ECOS 원/달러 매매기준율. 방법과 판정 기준: <a href="https://github.com/justleej/exchange_research/blob/main/docs/analysis_plan_annual_range.md">연간 범위 분석 계획</a> · <a href="https://github.com/justleej/exchange_research/blob/main/reports/monthly_brief/brief_2026-12.md">12월호 월간 브리프</a></p>
+  </footer>
+</div>
+
+<!-- 숫자는 reports/annual_range/ledger.csv, reports/monthly_brief/ledger.csv, backtest_2001_2025.csv에서 옮겼다. tests/run_tests.py가 일치를 확인한다. -->
+<script type="application/json" id="ranges">
+{
+  "asof": "2026-11-30",
+  "year":  {"base": 1341.1, "lo80": 1244.4, "hi80": 1445.4, "lo95": 1085.8, "hi95": 1656.5},
+  "month": {"base": 1341.1, "lo80": 1296.4, "hi80": 1387.4, "lo95": 1274.5, "hi95": 1411.2},
+  "backtest": {"from": 2001, "to": 2025, "miss80": {"2008": 18.6, "2009": -13.9, "2022": 8.3}}
+}
+</script>
+<script>
+const D = JSON.parse(document.getElementById('ranges').textContent);
+const $ = (id) => document.getElementById(id);
+const S = { side: 'recv' };
+const won = (v) => v.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '원';
+const eok = (v) => Math.round(v / 1e8).toLocaleString('ko-KR') + '억 원';
+const signed = (v) => (Math.round(v / 1e8) > 0 ? '+' : Math.round(v / 1e8) < 0 ? '-' : '') + eok(Math.abs(v));
+const PERIOD = { year: ['2027년 연평균 환율', '2027년'], month: ['12월 29일 무렵 환율', '약 한 달 뒤(2026년 12월 29일 무렵)'] };
+
+function render() {
+  const period = $('period').value, R = D[period], recv = S.side === 'recv';
+  const amt = Math.max(0, Number($('amount').value) || 0), usd = amt * 1e6;
+  const cons = recv ? R.lo80 : R.hi80, crisis = recv ? R.lo95 : R.hi95;
+  const sign = recv ? 1 : -1; // 내는 회사는 환율이 오르면 원화 부담이 늘어난다
+  const planIn = Number($('plan').value), plan = planIn > 0 ? planIn : R.base;
+
+  $('headline').textContent = PERIOD[period][0] + ' · ' + (recv ? '달러를 받는 회사' : '달러를 내는 회사');
+  $('rows').replaceChildren(...[
+    ['기준 환율', '지금 환율 그대로', R.base, 'var(--ink)'],
+    ['보수 환율 (예산용)', '80% 범위 경계 · 10번 중 9번은 이보다 낫다', cons, 'var(--b80)'],
+    ['위기 환율 (점검선)', '95% 범위 경계 · 다가오면 계획 재검토', crisis, 'var(--warn)']
+  ].map(([label, note, r, color]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<th scope="row"><span class="dot"></span><span class="lbl"></span><span class="note"></span></th><td></td><td></td><td></td>';
+    tr.querySelector('.dot').style.background = color;
+    tr.querySelector('.lbl').textContent = label;
+    tr.querySelector('.note').textContent = note;
+    const td = tr.querySelectorAll('td');
+    td[0].textContent = won(r);
+    td[1].textContent = eok(usd * r);
+    td[2].textContent = r === R.base ? '0' : signed(sign * usd * (r - R.base));
+    return tr;
+  }));
+
+  const buffer = usd * Math.abs(R.base - cons);
+  $('buffer').textContent = eok(buffer);
+
+  const better = recv ? plan > R.base : plan < R.base; // 회사에 유리한 쪽으로 잡았는가
+  const beyondCrisis = recv ? plan < R.lo95 : plan > R.hi95;
+  const outside80 = plan < R.lo80 || plan > R.hi80;
+  const verdict = plan === R.base ? '기준 환율과 같아요'
+    : better ? (outside80 ? '낙관적: 80% 범위 밖이에요' : '기준보다 낙관적인 편이에요')
+    : beyondCrisis ? '위기 환율보다도 보수적이에요' : '기준보다 보수적인 편이에요';
+  $('verdict').textContent = verdict;
+  $('verdictDetail').textContent = (planIn > 0 ? '입력한 ' : '기준 환율 ') + won(plan) + ' · 80% 범위 ' + won(R.lo80) + ' ~ ' + won(R.hi80);
+
+  const lo = R.lo95 * 0.98, hi = R.hi95 * 1.02;
+  const pos = (v) => Math.min(100, Math.max(0, (v - lo) / (hi - lo) * 100));
+  const place = (el, a, b) => { el.style.left = pos(a) + '%'; if (b !== undefined) el.style.width = (pos(b) - pos(a)) + '%'; };
+  place($('r95'), R.lo95, R.hi95); place($('r80'), R.lo80, R.hi80);
+  place($('tBase'), R.base); place($('tPlan'), plan);
+  $('tPlan').hidden = !(planIn > 0);
+  $('lo95').style.left = pos(R.lo95) + '%'; $('lo95').textContent = won(R.lo95);
+  $('hi95').style.right = (100 - pos(R.hi95)) + '%'; $('hi95').textContent = won(R.hi95);
+  $('bar').setAttribute('aria-label', '95% 범위 ' + won(R.lo95) + '부터 ' + won(R.hi95) + ', 80% 범위 ' + won(R.lo80) + '부터 ' + won(R.hi80) + ', 기준 환율 ' + won(R.base));
+
+  const co = $('company').value.trim() || '우리 회사';
+  let memo = co + '는 ' + PERIOD[period][1] + ' ' + (recv ? '수취' : '지급') + ' 예정 ' + amt.toLocaleString('ko-KR') + '백만 달러의 환율 가정을 세 가지로 둔다. '
+    + '기준 환율은 2026년 11월 30일 환율 ' + won(R.base) + ', 예산 환율은 보수 환율 ' + won(cons) + '(80% 범위 경계), '
+    + '점검선은 위기 환율 ' + won(crisis) + '(95% 범위 경계)이다. 예산 환율로 계획하면 기준 대비 ' + eok(buffer)
+    + '의 여유분이 생기며, 환율이 점검선에 가까워지면 계획을 다시 검토한다.';
+  const memoVerdict = { '기준 환율과 같아요': '기준 환율과 같다', '낙관적: 80% 범위 밖이에요': '회사에 유리한 쪽으로 80% 범위를 벗어나 있어 낙관적이다',
+    '기준보다 낙관적인 편이에요': '기준보다 낙관적인 편이다', '위기 환율보다도 보수적이에요': '위기 환율보다도 보수적이다', '기준보다 보수적인 편이에요': '기준보다 보수적인 편이다' };
+  if (planIn > 0) memo += ' 현재 계획 환율 ' + won(plan) + '은 ' + memoVerdict[verdict] + '.';
+  $('memo').textContent = memo;
+  $('copy').textContent = '문단 복사';
+}
+
+document.querySelectorAll('[data-side]').forEach((b) => b.addEventListener('click', () => {
+  S.side = b.dataset.side;
+  document.querySelectorAll('[data-side]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+}));
+['amount', 'period', 'plan', 'company'].forEach((id) => $(id).addEventListener('input', render));
+$('form').addEventListener('submit', (e) => e.preventDefault());
+$('copy').addEventListener('click', () => {
+  const text = $('memo').textContent;
+  const done = () => { $('copy').textContent = '복사했어요'; };
+  const fallback = () => { getSelection().selectAllChildren($('memo')); $('copy').textContent = '선택됨 · Ctrl+C로 복사'; };
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(done, fallback) : fallback();
+});
+
+(function staticParts() {
+  const [y, m, d] = D.asof.split('-').map(Number);
+  $('asof').textContent = '기준일 ' + y + '년 ' + m + '월 ' + d + '일 · 원/달러 ' + won(D.year.base);
+  const bt = D.backtest, miss = bt.miss80, n = bt.to - bt.from + 1, k = Object.keys(miss).length;
+  $('trackText').textContent = bt.from + '~' + bt.to + '년, 전년 11월 말에 같은 방법으로 범위를 냈다면 다음 해 연평균이 80% 범위에 ' + n + '년 중 ' + (n - k) + '년 들어왔습니다.';
+  const items = [];
+  for (let yr = bt.from; yr <= bt.to; yr++) {
+    const li = document.createElement('li');
+    const out = yr in miss;
+    li.className = out ? 'miss' : '';
+    li.innerHTML = '<b></b><span></span>';
+    li.firstChild.textContent = yr;
+    li.lastChild.textContent = out ? '벗어남' : '범위 안';
+    items.push(li);
+  }
+  $('years').replaceChildren(...items);
+  $('missText').textContent = '벗어난 해: ' + Object.entries(miss).map(([yr, p]) => yr + '년(' + (p > 0 ? '+' : '') + p + '%)').join(', ') + '. 95% 범위는 ' + n + '년 모두 포함했습니다.';
+})();
+render();
+</script>
+</body>
+</html>
