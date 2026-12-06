@@ -1,6 +1,6 @@
 # 기아 사례 3단계: 대응안별 효과
 
-계산: `analysis/kia_fx_responses.py` · 결과: `response_table.csv`, `hedge_robustness.csv`
+계산: `analysis/fx_case_responses.py kia` · 결과: `response_table.csv`, `hedge_robustness.csv`
 
 2단계의 기본 상태(외화 원가 비중 10%, 가격 전가 30%, 2025년 물량)에서 세 가지 대응안을 따로, 그리고 묶어서 넣었다. 숫자는 2027년 기준 환율(1,341원) 대비 영업이익 변화다.
 

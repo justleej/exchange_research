@@ -1,6 +1,6 @@
 # 기아 사례 2단계: 2027년 환율 시나리오별 영업이익 영향
 
-계산: `analysis/kia_fx_scenarios.py` · 결과: `scenario_table.csv`, `scenario_grid.csv`
+계산: `analysis/fx_case_scenarios.py kia` · 결과: `scenario_table.csv`, `scenario_grid.csv`
 
 ## 시나리오
 
